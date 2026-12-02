@@ -29,4 +29,23 @@ def crear_libro():
 
     return jsonify({"mensaje": "Se ha guardado el libro de manera correcta"}),201
 
+@app.route('/libros', methods=['GET'])
+def obtener_libros():
+    libros_db = Libro.query.all()
 
+    lista_libros = []
+    for l in libros_db:
+        lista_libros.append({
+            "id": l.id,
+            "titulo": l.titulo,
+            "autor": l.autor,
+            "anio": l.anio
+        })
+    return jsonify(lista_libros),200
+
+
+
+
+
+if __name__ == '__main__':
+    app.run(debug=True) 
