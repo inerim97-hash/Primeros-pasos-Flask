@@ -12,5 +12,21 @@ class Libro(db.Model):
     anio = db.Column(db.Integer)
 
     with app.app_context():
-        db.create_all()
+        db.create_all() ## esta linea es para crear la base de datos 
+        #por si no existe, si ya existe no hace nada
+
+@app.route('/libros', methods= ['POST'])
+def crear_libro():
+    datos = request.get_json()
+
+    nuevo_libro = Libro(
+        titulo = datos['titulo'],
+        autor = datos['autor'],
+        anio = datos.get('anio',0)
+    )
+    db.session.add(nuevo_libro)
+    db.session.commit()
+
+    return jsonify({"mensaje": "Se ha guardado el libro de manera correcta"}),201
+
 
