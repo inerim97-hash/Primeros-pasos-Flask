@@ -44,8 +44,20 @@ def obtener_libros():
     return jsonify(lista_libros),200
 
 
+@app.route('/libros/<int:id>',methods ='PUT')
+def actualizar_libro(id):
+    libro= Libro.query.get(id)
+    datos = request.get_json()
+    libro.titulo = datos['titulo']
+    libro.autor = datos['autor']    
+    libro.anio = datos.get('anio',0)
+
+    db.session.commit()
+    return jsonify({"mensaje": "Libro actualizado"})
 
 
 
+
+########################################
 if __name__ == '__main__':
     app.run(debug=True) 
