@@ -11,8 +11,8 @@ class Libro(db.Model):
     autor = db.Column(db.String(100), nullable=False)
     anio = db.Column(db.Integer)
 
-    with app.app_context():
-        db.create_all() ## esta linea es para crear la base de datos 
+with app.app_context():
+    db.create_all() ## esta linea es para crear la base de datos 
         #por si no existe, si ya existe no hace nada
 
 @app.route('/libros', methods= ['POST'])
@@ -44,9 +44,13 @@ def obtener_libros():
     return jsonify(lista_libros),200
 
 
-@app.route('/libros/<int:id>',methods ='PUT')
+@app.route('/libros/<int:id>',methods =['PUT'])
 def actualizar_libro(id):
     libro= Libro.query.get(id)
+
+    if not libro:
+        return jsonify({ "mensaje": "Libro no encontrado"}),404
+
     datos = request.get_json()
     libro.titulo = datos['titulo']
     libro.autor = datos['autor']    
@@ -55,6 +59,16 @@ def actualizar_libro(id):
     db.session.commit()
     return jsonify({"mensaje": "Libro actualizado"})
 
+
+@app.route('/libros/<int:id>', methods=['DELETE'])
+def eliminar_libro(id):
+    libro =Libro.query.get(id)
+    if not libro:
+        return jsonify({"mensaje": "Libro no encontrado"}),404
+
+    db.session.delete(libro)
+    db.session.commit()
+    return jsonify({"mensaje": "Libro eliminado "}),200
 
 
 
